@@ -396,8 +396,11 @@ def create_id_to_tip_html(
         if tag.name == "dt":
             # copy the whole HTML
             id_to_html[str(tag["id"])] = str(strip_classes(tag.__copy__()))
-            # if the next tag is a dd, copy that too
-            if (next_sibling := next_sibling_tag(tag)) and next_sibling.name == "dd":
+            # if the next non-dt sibling tag is a dd, copy that too
+            next_sibling = next_sibling_tag(tag)
+            while next_sibling is not None and next_sibling.name == "dt":
+                next_sibling = next_sibling_tag(next_sibling)
+            if next_sibling is not None and next_sibling.name == "dd":
                 copy_dd = next_sibling.__copy__()
                 # limit the children to certain numbers and types
                 child_count = 0
